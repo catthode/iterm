@@ -1,0 +1,43 @@
+name: Validate preset
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plist:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate plist and required colors
+        run: |
+          plutil -lint colors/catthode.itermcolors
+          python3 - <<'PY'
+          import pathlib
+          import plistlib
+
+          with pathlib.Path("colors/catthode.itermcolors").open("rb") as handle:
+              preset = plistlib.load(handle)
+
+          required = [f"Ansi {index} Color" for index in range(16)] + [
+              "Background Color",
+              "Foreground Color",
+              "Bold Color",
+              "Cursor Color",
+              "Cursor Text Color",
+              "Selection Color",
+              "Selected Text Color",
+          ]
+          missing = [key for key in required if key not in preset]
+          assert not missing, missing
+          for key in required:
+              color = preset[key]
+              for component in ("Red Component", "Green Component", "Blue Component"):
+                  assert 0 <= color[component] <= 1, (key, component)
+          assert preset["Background Color"]["Red Component"] == 0
+          assert preset["Foreground Color"]["Red Component"] == 1
+          print("Catthode iTerm2 preset validation passed")
+          PY
