@@ -1,5 +1,11 @@
 {
   "name": "iTerm2",
-  "icon": "fa-solid fa-terminal",
-  "description": "Importable Catthode color preset for iTerm2 on macOS."
+  "description": "Importable macOS terminal preset with Catthode's warm ANSI palette.",
+  "keywords": "iterm iterm2 macos terminal color preset",
+  "icon": {
+    "glyph": "›_"
+  },
+  "install": {
+    "text": "open colors/catthode.itermcolors"
+  }
 }
